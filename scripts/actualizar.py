@@ -54,8 +54,13 @@ def inicio(clave):
 
 
 def epoch_ms(var):
-    f = netCDF4.num2date(var[:], var.units, only_use_cftime_datetimes=False, only_use_python_datetimes=True)
-    return [int(d.replace(tzinfo=timezone.utc).timestamp() * 1000) for d in np.atleast_1d(f)]
+    """Milisegundos UTC. Donde NOAA no trae la hora queda None."""
+    x = np.ma.atleast_1d(np.ma.asarray(var[:], dtype=float))
+    malo = np.ma.getmaskarray(x) | ~np.isfinite(np.ma.filled(x, np.nan))
+    f = netCDF4.num2date(np.where(malo, 0.0, np.ma.filled(x, 0.0)), var.units,
+                         only_use_cftime_datetimes=False, only_use_python_datetimes=True)
+    return [None if m else int(d.replace(tzinfo=timezone.utc).timestamp() * 1000)
+            for d, m in zip(np.atleast_1d(f), malo)]
 
 
 def leer(datos):
@@ -81,8 +86,12 @@ def leer(datos):
             if h is not None and en == en:
                 c = (round(float(y), 3), round(float(x), 3))
                 h[c] = h.get(c, 0.0) + float(en) * 1e15
+        # si falta una de las dos horas se usa la otra; si faltan ambas, se salta solo ese destello
+        for i in range(len(a)):
+            a[i] = b[i] if a[i] is None else a[i]
+            b[i] = a[i] if b[i] is None else b[i]
         return [(a[i], float(la[i]), float(lo[i]), max(0, b[i] - a[i]),
-                 [(y, x, e) for (y, x), e in quiero[int(ids[i])].items()]) for i in np.where(dentro)[0]]
+                 [(y, x, e) for (y, x), e in quiero[int(ids[i])].items()]) for i in np.where(dentro)[0] if a[i] is not None]
 
 
 def extension(ev):
