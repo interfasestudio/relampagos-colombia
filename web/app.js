@@ -127,6 +127,7 @@ function rama(f,i,ahora,fuerte){
     for(let c=1;c<=3;c++){const w=c/3,j=c<3?L*.3:0,q=[a[0]+(b[0]-a[0])*w+(semilla(m*3+c+i)-.5)*j,a[1]+(b[1]-a[1])*w+(semilla(m*5+c+i)-.5)*j,a[2]+(b[2]-a[2])*w+(semilla(m*7+c+i)-.5)*j];
       tramo(pr0,q,ahora+(ll[pa[m]]+L*w)*(fuerte?.42:.07),vida,gr*(s<n*.3?1:.62));pr0=q}}
 }
+function subirRamas(){if(sucio1>=0){for(const[k,n]of[['position',12],['q',12],['i',16]]){const a=rMesh.geometry.attributes[k];a.updateRange.offset=sucio0*n;a.updateRange.count=(sucio1-sucio0+1)*n;a.needsUpdate=true}sucio0=1e9;sucio1=-1}}
 function encender(i,ahora,fuerte){const f=F[i],n=1+Math.min(3,f[3]/350|0);for(let k=0;k<n;k++)pulsos.push([ahora+k*(fuerte?.3:.085),i,(fuerte?.75:1.15)*(1-.2*k)]);rama(f,i,ahora,fuerte);if(son)trueno(f)}
 
 /* ---------- luz y huella ---------- */
@@ -224,12 +225,13 @@ const pl=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let 
 function listar(){const q=pl($('mun').value.trim());ops=!q?[]:LUG.filter(l=>l[4]).map(l=>[l,pl(l[0]).indexOf(q)]).filter(a=>a[1]>=0).sort((a,b)=>(a[1]>0)-(b[1]>0)||a[0][0].length-b[0][0].length||a[0][0].localeCompare(b[0][0])).slice(0,6).map(a=>a[0]);sel=0;pintarLista();
   if(q&&!ops.length){const li=document.createElement('li');li.textContent='No aparece ese municipio';$('lista').append(li)}}
 function pintarLista(){$('lista').replaceChildren(...ops.map((l,i)=>{const li=document.createElement('li'),s=document.createElement('span');li.setAttribute('role','option');li.setAttribute('aria-selected',i===sel);s.textContent=l[1]?'  '+l[1]:'';li.append(l[0],s);li.onpointerdown=e=>{e.preventDefault();elegir(l)};return li}));$('mun').setAttribute('aria-expanded',!!ops.length)}
-function elegir(l){$('mun').value=l[0];ops=[];pintarLista();$('mun').blur();if(corte){$('mun').value='';return irCorte(l[2],l)}fijar(l[2],l[3],nom(l));elegido=l;repite=0;Object.assign(meta,{az:-.1,el:.9,d:13,x:X(l[3]),z:Z(l[2])});lim();botones()}
+function elegir(l){$('mun').value=l[0];ops=[];pintarLista();$('mun').blur();if(comp){$('mun').value='';if(corte)irCorte(l[2],l);else irMapa(l);return dibAfiche()}if(corte){$('mun').value='';return irCorte(l[2],l)}irMapa(l)}
+function irMapa(l){fijar(l[2],l[3],nom(l));elegido=l;repite=0;Object.assign(meta,{az:-.1,el:.9,d:13,x:X(l[3]),z:Z(l[2])});lim();botones()}
 $('mun').oninput=listar;$('mun').onfocus=e=>{e.target.select()};$('mun').onblur=()=>{ops=[];pintarLista()};
 $('mun').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){sel=(sel+(e.key==='ArrowDown'?1:ops.length-1))%Math.max(1,ops.length);pintarLista();e.preventDefault()}else if(e.key==='Enter'&&ops[sel])elegir(ops[sel]);else if(e.key==='Escape')e.target.blur()};
 const verNorma=v=>{document.body.classList.toggle('norma',v);medirCajas()};$('b-norma').onclick=()=>{verNorma(true);$('n-x').focus()};$('n-x').onclick=()=>{verNorma(false);$('b-norma').focus()};
 const verLegal=v=>{document.body.classList.toggle('legal',v);medirCajas()};$('b-legal').onclick=()=>{verNorma(false);verLegal(true);$('l-x').focus()};$('l-x').onclick=()=>{verLegal(false);$('b-legal').focus()};
-addEventListener('keydown',e=>{if(e.key==='Escape'){verOpc(false);verNorma(false);verLegal(false)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){verComp(false);verOpc(false);verNorma(false);verLegal(false)}});
 
 /* ---------- corte del territorio ---------- */
 let corte=false,cLat=4.65,cVis=-13,cara=null,cDib=1e9;const NC=768,ESC=2.3,FR=50;
@@ -292,7 +294,7 @@ function ponerCorte(la,rapido){cLat=Math.max(-4.4,Math.min(13.4,la));if(rapido)c
 function irCorte(la,s,rapido){sitio=s||null;if(!s)$('mun').value='';ponerCorte(la,rapido)}
 function masRayos(a,b){let m=-1,q=4.65;for(let la=a;la<=b;la+=.1){let n=0;for(const f of F)if(Math.abs(f[1]/100-la)*111.2<=FR)n++;if(n>m){m=n;q=la}}return q}
 function verCorte(v){if(v===corte)return;corte=v;document.body.classList.toggle('corte',v);
-  $(v?'c-b':'t-b').append($('busca'));$('mun').placeholder=v?'Busca un municipio':'¿Y en tu municipio?';const l=v?elegido:null;
+  ponerBusca();const l=v?elegido:null;
   if(v){cerrar();verNorma(false);verLegal(false);movio=false;cVis=calma?99:-5;asomo=calma?0:2.6;cara.visible=true;Object.assign(meta,{az:0,el:.13,d:W/H<.9?16.5:15.2,x:X(W/H<.9?-75.1:-73.9),y:W/H<.9?-.1:1.75});if(F.length)irCorte(l?l[2]:masRayos(1,8),l)}
   else{sitio=null;$('mun').value='';Object.assign(meta,{az:-.16,el:.72,d:27,x:-1.1,z:2.6,y:.3});pool.forEach(e=>e.style.visibility='hidden')}botones();medirCajas()}
 function moverCorte(dt){const k=1-Math.exp(-dt*2.4);U.ez.value+=((corte?ESC:1)-U.ez.value)*k;
@@ -303,6 +305,52 @@ const deP=e=>{movio=true;asomo=0;irCorte(14-(e.clientY-PL.getBoundingClientRect(
 PL.onpointerdown=e=>{PL.setPointerCapture(e.pointerId);deP(e)};PL.onpointermove=e=>{if(e.buttons)deP(e)};
 PL.onkeydown=e=>{const d={ArrowUp:.2,ArrowRight:.2,ArrowDown:-.2,ArrowLeft:-.2}[e.key];if(d){movio=true;asomo=0;irCorte(cLat+d,null,true);e.preventDefault()}};
 document.querySelectorAll('[data-la]').forEach(b=>b.onclick=()=>irCorte(b.dataset.la==='max'?masRayos(-4.2,12.3):+b.dataset.la));
+
+/* ---------- compartir ---------- */
+let comp=false,afBlob=null,afNom='';const SITIO=document.querySelector('link[rel=canonical]').href;
+function ponerBusca(){$(comp?'s-b':corte?'c-b':'t-b').append($('busca'));$('mun').placeholder=comp?'Elige un municipio':corte?'Busca un municipio':'¿Y en tu municipio?'}
+const ficho=l=>pl(l[0]+' '+l[1]).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),elMun=()=>corte?sitio:elegido;
+const enlace=()=>{const l=elMun();return SITIO+(l?'#'+ficho(l)+(corte?'/corte':''):corte?'#corte':'')};
+function verComp(v){if(v===comp)return;comp=v;document.body.classList.toggle('comp',v);ponerBusca();if(v){verOpc(false);$('s-e').textContent='';$('mun').value='';dibAfiche();$('s-c').focus({preventScroll:true})}else $('b-comp').focus({preventScroll:true})}
+// la imagen reúne la hora completa, como una fotografía de larga exposición
+function dibAfiche(){const AW=1080,AH=1350,l=elMun(),L=l?[l[2],l[3]]:null,c0={...cam},t1=t,in0=inst.slice(),g0=U.gan.value,ar=aro.visible,v0=cVis,z0=U.cz.value,e0=U.ez.value,cv0=cara.visible;
+  let n=0,m=1e9,q=null;const dis=F.map(f=>{if(!L)return f[7]?0:1e3;const d=km(f[1]/100,f[2]/100,L[0],L[1]);if(d<=FR)n++;return d});
+  if(L)for(const f of F)for(let k=f[5];k<f[5]+f[6];k++){const d=km(E[k*3]/100,E[k*3+1]/100,L[0],L[1]);if(d<m){m=d;q=f}}
+  const tot=F.reduce((a,f)=>a+f[7],0);let nc=0;if(corte)for(const f of F)if(Math.abs(f[1]/100-cLat)*111.2<=FR)nc++;
+  W=AW;H=AH;R.setPixelRatio(1);R.setSize(AW,AH,false);C.aspect=AW/AH;U.res.value.set(AW,AH);U.px.value=AH/(2*Math.tan(17*rad));U.gan.value=.75;C.setViewOffset(AW,AH,0,corte?-AH*.02:-AH*.05,AW,AH);
+  if(corte){cVis=cLat;U.cz.value=Z(cLat);U.ez.value=ESC;dibCara(cLat);cDib=cLat;cara.visible=true;Object.assign(cam,{az:0,el:.13,d:15,x:l?Math.max(X(-77.5),Math.min(X(-71),X(l[3]))):meta.x,y:.9,z:Z(cLat)})}
+  else{U.cz.value=99;U.ez.value=1;cara.visible=false;Object.assign(cam,L?{az:-.1,el:.92,d:n?12:Math.max(12,Math.min(20,m/111*3.4+7)),x:X(L[1]),z:Z(L[0]),y:.1}:{az:-.1,el:1,d:20.4,x:X(-73.3),z:Z(4.3),y:0})}
+  C.updateProjectionMatrix();camara(0);saltar(35999);rI.fill(-99);rn=0;inst.fill(0);
+  const cerc=F.map((f,i)=>i).filter(i=>corte?Math.abs(F[i][1]/100-cLat)*111.2<=FR:dis[i]<(L?320:1)).sort((a,b)=>F[b][4]-F[a][4]).reduce((o,i)=>{if(o.length<16&&!o.some(j=>km(F[i][1]/100,F[i][2]/100,F[j][1]/100,F[j][2]/100)<(corte?70:L?38:75)))o.push(i);return o},[]);
+  for(const i of cerc){estampar(F[i],.22,inst);rama(F[i],i,0,false)}
+  for(let k=0;k<rI.length;k+=4)if(rI[k]>-99){rI[k]=U.tm.value-.03;rI[k+1]=9;rI[k+2]*=.75}
+  sucio0=0;sucio1=NS-1;subirRamas();luces(0);
+  for(let c=0;c<MX*MY;c++){let v=0;for(let k=0;k<60;k++)v=Math.max(v,nubeMin[k*MX*MY+c]);dB[c*4+3]=(corte?200:105)*Math.min(1,v)}
+  aro.visible=!!L&&!corte;ordAz=9;ordenar();R.render(S,C);
+  const g=$('afiche').getContext('2d');g.drawImage(R.domElement,0,0,AW,AH);
+  let px=null;if(L){v3.set(X(L[1]),corte?(tierra(cLat,L[1])?altura(cLat,L[1]):0)*EX*ESC:.05,Z(corte?cLat:L[0])).project(C);px=[(v3.x+1)/2*AW,(1-v3.y)/2*AH]}
+  // la escena vuelve a como estaba antes de mostrarse
+  Object.assign(cam,c0);cVis=v0;cDib=1e9;U.cz.value=z0;U.ez.value=e0;U.gan.value=g0;cara.visible=cv0;aro.visible=ar;rI.fill(-99);rn=0;sucio0=0;sucio1=NS-1;subirRamas();saltar(t1);inst.set(in0);medir();if(corte&&cVis>-12)dibCara(cVis);camara(0);luces(0);ordAz=9;ordenar();R.render(S,C);
+  // textos
+  const sc=(y0,y1,a,b)=>{const s=g.createLinearGradient(0,y0,0,y1);s.addColorStop(0,`rgba(21,10,27,${a})`);s.addColorStop(1,`rgba(21,10,27,${b})`);g.fillStyle=s;g.fillRect(0,Math.min(y0,y1),AW,Math.abs(y1-y0))};sc(0,520,.96,0);sc(AH,AH-330,.97,0);
+  const T1=(s,x,y,z,p,c)=>{g.font=p+' '+z+'px Overpass,sans-serif';g.fillStyle=c;g.fillText(s,x,y);return g.measureText(s).width},parte=(s,z,p,an)=>{g.font=p+' '+z+'px Overpass,sans-serif';const o=[''];for(const w of s.split(' ')){const u=o[o.length-1];if(u&&g.measureText(u+' '+w).width>an)o.push(w);else o[o.length-1]=u?u+' '+w:w}return o};
+  let cab,fr;if(corte){cab=nf(nc);fr=(nc===1?'relámpago':'relámpagos')+' en una hora, junto al corte de Colombia '+(l?'por '+l[0]:$('c-t').textContent.replace(/^Corte /,''))}
+  else if(!l){cab=nf(tot);fr=(tot===1?'relámpago':'relámpagos')+' en Colombia en una hora'}
+  else if(n){cab=nf(n);fr=(n===1?'relámpago':'relámpagos')+' en una hora a menos de 50 km de '+l[0]}
+  else if(q){cab=nf(Math.round(m))+' km';fr='de '+l[0]+' al relámpago más cercano, en una hora'}
+  else{cab='0';fr='relámpagos en una hora cerca de '+l[0]}
+  g.textBaseline='alphabetic';g.shadowColor='#150a1b';g.shadowBlur=18;T1(cab,58,218,190,600,'#fff3fb');let y=292;for(const s of parte(fr,46,600,AW-130)){T1(s,64,y,46,600,'#ffe38a');y+=56}
+  if(px&&px[0]>20&&px[0]<AW-20){const s=l[0],al=corte?80:54;g.font='600 38px Overpass,sans-serif';const w=g.measureText(s).width,iz=px[0]+w+40>AW;g.strokeStyle='#ffe38a';g.lineWidth=3;g.beginPath();g.moveTo(px[0],px[1]);g.lineTo(px[0],px[1]-al);g.stroke();g.fillStyle='#ffe38a';g.beginPath();g.arc(px[0],px[1],7,0,7);g.fill();T1(s,iz?px[0]-w-14:px[0]+14,px[1]-al+28,38,600,'#ffe38a')}
+  const d0=new Date(t0-18e6).toLocaleDateString('es-CO',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}),mi=x=>Math.round(x/6e4)*6e4;
+  T1('De '+reloj(mi(t0))+' a '+reloj(mi(t0+36e5))+', '+d0,64,AH-142,32,500,'#fff3fb');T1(SITIO.replace(/^https:\/\/|\/$/g,''),64,AH-92,32,600,'#ffe38a');T1('Interfase Studio. Datos: NOAA, satélite GOES-19',64,AH-48,26,400,'#cdb4cf');g.shadowBlur=0;
+  $('afiche').setAttribute('aria-label',cab+' '+fr);afNom='relampagos-'+(l?ficho(l):'colombia')+'.jpg';afBlob=null;$('afiche').toBlob(b=>{afBlob=b;const f=b&&new File([b],afNom,{type:'image/jpeg'});$('s-c').style.display=f&&navigator.canShare&&navigator.canShare({files:[f]})?'':'none'},'image/jpeg',.93)}
+const avisar=s=>$('s-e').textContent=s;
+$('b-comp').onclick=()=>verComp(true);$('p-s').onclick=()=>verComp(true);$('s-x').onclick=()=>verComp(false);$('comp').onclick=e=>{if(e.target===$('comp'))verComp(false)};
+const bajar=()=>{if(!afBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(afBlob);a.download=afNom;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2e4);avisar('Imagen descargada.')};$('s-d').onclick=bajar;
+$('s-l').onclick=async()=>{const u=enlace();try{await navigator.clipboard.writeText(u);avisar('Enlace copiado.')}catch(e){avisar(u)}};
+$('s-c').onclick=async()=>{if(!afBlob)return;const l=elMun();try{await navigator.share({files:[new File([afBlob],afNom,{type:'image/jpeg'})],text:'Relámpagos '+(l?'cerca de '+l[0]:'en Colombia')+', en vivo: '+enlace()})}catch(e){if(e.name!=='AbortError')bajar()}};
+// enlace compartido: #municipio-departamento o #municipio-departamento/corte
+function abrirEnlace(){const[a,b]=decodeURIComponent(location.hash.slice(1)).split('/'),l=a&&LUG.find(x=>x[4]&&ficho(x)===a);verComp(false);if(l){verCorte(false);irMapa(l)}if(b==='corte'||a==='corte')verCorte(true)}
 
 /* ---------- recorrido ---------- */
 let paso=-1,repite=0,HERO=-1,foco=-1;
@@ -336,7 +384,7 @@ function paso1(ahora,dt){ // un cuadro; ahora y dt en segundos
   if(repite&&ahora>repite){encender(foco,ahora+.05,true);repite=ahora+2.6}
   for(let k=pulsos.length;k--;)if(pulsos[k][0]<=ahora){estampar(F[pulsos[k][1]],pulsos[k][2],inst);pulsos[k]=pulsos[pulsos.length-1];pulsos.pop()}
   luces(dt);moverCorte(dt);camara(1-Math.exp(-dt*2.6));ordenar();
-  if(sucio1>=0){for(const[k,n]of[['position',12],['q',12],['i',16]]){const a=rMesh.geometry.attributes[k];a.updateRange.offset=sucio0*n;a.updateRange.count=(sucio1-sucio0+1)*n;a.needsUpdate=true}sucio0=1e9;sucio1=-1}
+  subirRamas();
   R.render(S,C);ponerRotulos();pintarOnda();
   if(ahora-txt>.2){txt=ahora;$('hora').textContent=hora();$('cuenta').textContent=nf(dentro)+' en Colombia'+estado();O.setAttribute('aria-valuenow',t/600|0);O.setAttribute('aria-valuetext',hora())}
   if(vv!==idx){vv=idx;$('vivo').textContent=nf(idx)}
@@ -369,7 +417,7 @@ function montar(d){
   $('lema').textContent='Datos reales del satélite GOES-19'+(vivo?'.':', '+dia+'.');
   if(vivo)$('d-vivo').textContent='Se actualiza solo: el visor repite la última hora disponible y la cambia cuando llega una más nueva. El retraso se ve junto al reloj.'+(d.fallos?' '+d.fallos+' de los '+d.archivos+' archivos de esta hora no se pudieron leer.':'')}
 Promise.all([...['relieve.json','geo.json','lugares.json'].map(traer),VIVO?traerVivo().then(d=>{vivo=true;return d}).catch(()=>traer('datos.json')):traer('datos.json')]).then(([rel,geo,lu,d])=>{
-  GEO=geo;LUG=lu;hecho=d.t0;suelo(rel,geo);crearRamas();crearCara();for(const o of CIU)rotulo(o,'ciu');medir();montar(d);saltar(8400);botones();
+  GEO=geo;LUG=lu;hecho=d.t0;suelo(rel,geo);crearRamas();crearCara();for(const o of CIU)rotulo(o,'ciu');medir();montar(d);saltar(8400);botones();try{abrirEnlace()}catch(e){}addEventListener('hashchange',()=>{try{abrirEnlace()}catch(e){}});
   if(VIVO)setInterval(()=>traerVivo().then(d=>{if(d.t0>hecho){hecho=d.t0;vivo=true;nuevo=d}}).catch(()=>{}),3e5);
   addEventListener('resize',medir);document.fonts&&document.fonts.ready.then(medirCajas);
   // aviso de entrada: la escena no parpadea hasta que la persona elige

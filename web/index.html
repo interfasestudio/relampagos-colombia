@@ -109,7 +109,7 @@ body.guia #guia{display:block}
   <div id="avance"></div><h2 id="g-t"></h2><p id="g-p"></p>
   <div class="b"><button class="lleno" id="g-sig">Siguiente</button><button class="hueco" id="g-fin">Salir</button></div>
 </section>
-<aside id="punto" aria-live="polite"><button id="p-x" aria-label="Cerrar">×</button><b id="p-l"></b><div class="num" id="p-n"></div><p id="p-t"></p><p id="p-c"></p><button class="lk" id="p-v">Ver ese relámpago</button></aside>
+<aside id="punto" aria-live="polite"><button id="p-x" aria-label="Cerrar">×</button><b id="p-l"></b><div class="num" id="p-n"></div><p id="p-t"></p><p id="p-c"></p><div class="b2"><button class="lk" id="p-s">Compartir</button><button class="lk" id="p-v">Ver ese relámpago</button></div></aside>
 <style>
 #punto b{display:block;font-weight:600;padding-right:34px;margin-bottom:8px;line-height:1.25}
 #punto .lk{position:static;background:none;border:0;width:auto;font-size:16px;font-weight:600;color:var(--luz);text-decoration:underline;text-decoration-color:var(--rosa);text-decoration-thickness:2px;text-underline-offset:6px;padding:0}
@@ -176,7 +176,7 @@ body.aviso #aviso{display:grid}
   </ul></details>
   <details><summary>Privacidad</summary><ul>
     <li><b>No recolectamos datos personales.</b> El visor no pide registro, no usa cookies, analítica ni publicidad, y no pide tu ubicación.</li>
-    <li>El municipio que buscas se procesa en tu propio dispositivo. No se envía ni se guarda.</li>
+    <li>El municipio que buscas se procesa en tu propio dispositivo. No se envía ni se guarda. Si compartes, la imagen se crea en tu equipo y el enlace lleva el nombre del municipio que elegiste.</li>
     <li>Tu navegador guarda una sola marca: que ya leíste el aviso de entrada y si elegiste destellos suaves. Puedes borrarla limpiando los datos del sitio.</li>
     <li>La página se aloja en Cloudflare y los datos de relámpagos se leen de GitHub. Ambos servicios pueden registrar datos técnicos de la conexión, como la dirección IP, según sus propias políticas. No usamos esos registros para identificarte.</li>
     <li>Si nos escribes, usaremos tu correo y tu mensaje solo para responderte. Puedes conocer, actualizar, corregir o pedir que se borren tus datos (Ley 1581 de 2012) en el mismo correo.</li>
@@ -223,7 +223,24 @@ body.opc #opc{display:block}body.guia #opc,body.norma #opc,body.legal #opc{displ
 #b-legal:hover{color:var(--luz)}
 #opc details p{margin:0 0 8px}
 @media(max-width:600px){#onda{height:42px}#hora{min-width:0}#hora{font-size:23px}.gr .hueco{padding:0 9px;font-size:14px}#cuenta{flex-basis:120px;font-size:14px}}
+#punto .b2{display:flex;gap:0 20px;flex-wrap:wrap;margin-top:4px}
+#comp{position:fixed;inset:0;z-index:8;display:none;place-items:center;padding:16px;background:rgba(21,10,27,.96);overflow:auto}
+body.comp #comp{display:grid}
+#comp>div{display:grid;grid-template-columns:auto 300px;gap:0 32px;align-items:center;position:relative}
+#afiche{display:block;height:min(82vh,760px);aspect-ratio:4/5;background:#1d0e25;border-radius:4px}
+#comp h2{font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.015em;margin:0;text-wrap:balance}
+#comp .b{display:grid;gap:10px;margin-top:22px}#comp .hueco{padding:0 18px}
+#s-e{min-height:24px;margin:12px 0 0;font-size:15px;color:var(--oro);overflow-wrap:anywhere}
+#s-x{position:fixed;right:10px;top:10px;width:44px;background:none;border:0;font-size:26px}
+@media(max-width:700px){#comp>div{grid-template-columns:minmax(0,1fr);width:min(420px,100%);gap:14px}#comp h2{font-size:21px;padding-right:40px}#afiche{height:auto;width:auto;max-height:52vh;max-width:100%;margin:0 auto;grid-row:2}#comp .t{grid-row:1}#comp .b{margin:0;grid-template-columns:1fr 1fr}#comp .b>#s-c{grid-column:1/-1}}
+@media(min-width:701px){#afiche{grid-row:1/4}#comp .t{align-self:end}#comp .b{align-self:start}#comp>div{grid-template-rows:1fr auto 1fr}}
 </style>
+<section id="comp" role="dialog" aria-modal="true" aria-labelledby="s-t"><div>
+  <canvas id="afiche" width="1080" height="1350" role="img" aria-label="Imagen para compartir"></canvas>
+  <div class="t"><h2 id="s-t">Comparte los relámpagos de tu ciudad</h2><div id="s-b"></div></div>
+  <div class="b"><button class="lleno" id="s-c">Compartir</button><button class="hueco" id="s-d">Descargar imagen</button><button class="hueco" id="s-l">Copiar enlace</button><p id="s-e" role="status"></p></div>
+  <button id="s-x" aria-label="Cerrar">×</button>
+</div></section>
 <footer id="pie">
   <canvas id="onda" role="slider" tabindex="0" aria-label="Línea de tiempo: cada raya es un relámpago" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0"></canvas>
   <div class="ctl">
@@ -231,6 +248,7 @@ body.opc #opc{display:block}body.guia #opc,body.norma #opc,body.legal #opc{displ
     <span class="num" id="hora">7:00 p. m.</span>
     <span id="cuenta">Cargando la tormenta…</span>
     <button class="hueco" id="b-corte">Ver en corte</button>
+    <button class="hueco" id="b-comp">Compartir</button>
     <button class="hueco" id="b-opc" aria-expanded="false" aria-controls="opc">Opciones</button>
     <button id="b-legal">Aviso legal y fuentes</button>
   </div>
