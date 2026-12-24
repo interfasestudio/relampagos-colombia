@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://relampagos-colombia.interfasestudio.workers.dev/sitemap.xml

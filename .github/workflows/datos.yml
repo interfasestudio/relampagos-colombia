@@ -1,31 +1,49 @@
 name: Actualizar relámpagos
 on:
   schedule:
-    - cron: "4-59/10 * * * *"   # cada 10 minutos (GitHub puede tardar más)
+    - cron: "4-59/10 * * * *"
   workflow_dispatch:
-permissions:
-  contents: write
+permissions: {}
+# Una corrida a la vez y una en espera. GitHub arranca tarde muchas tareas programadas,
+# así que cada corrida actualiza 5 veces (unos 40 minutos) para tapar esos huecos.
 concurrency:
   group: datos
   cancel-in-progress: false
 jobs:
   datos:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 55
+    permissions:
+      contents: write     # solo para escribir la rama datos
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # Acciones fijadas a una versión exacta, para que nadie pueda cambiarlas sin que se note
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
-      - run: pip install netCDF4 numpy
-      - run: python scripts/actualizar.py salida/ultima-hora.json
-      # Se guarda en una rama aparte, con un solo commit, para que el repo no crezca
-      - name: Guardar en la rama datos
+      - run: |
+          pip install --only-binary=:all: -r scripts/requirements.txt
+      - name: Bajar de NOAA y guardar en la rama datos
+        env:
+          DESTINO: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: |
-          cd salida
-          git init -q -b datos
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ultima-hora.json
-          git commit -qm "Última hora de relámpagos"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos
+          buenas=0
+          for i in 1 2 3 4 5; do
+            rm -rf salida
+            # el script que lee datos de afuera corre sin acceso a la llave
+            if env -u DESTINO python scripts/actualizar.py salida/ultima-hora.json; then
+              if (
+                cd salida &&
+                git init -q -b datos &&
+                git config user.name "github-actions[bot]" &&
+                git config user.email "41898282+github-actions[bot]@users.noreply.github.com" &&
+                git add ultima-hora.json &&
+                git commit -qm "Última hora de relámpagos [skip ci]" &&
+                git push -qf "$DESTINO" datos
+              ); then buenas=$((buenas+1)); fi
+            fi
+            [ "$i" = 5 ] || sleep 580
+          done
+          [ "$buenas" -gt 0 ]

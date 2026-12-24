@@ -5,7 +5,7 @@ Luis Alejandro Fraile Arce · Interfase Studio
 
 ## Cómo funciona
 
-1. GitHub corre `scripts/actualizar.py` cada 10 minutos (a veces más tarde, según su cola).
+1. GitHub corre `scripts/actualizar.py` cada 10 minutos. Como a veces arranca tarde, cada corrida actualiza 5 veces.
 2. El script baja de NOAA los últimos 60 minutos del satélite GOES-19 y guarda `ultima-hora.json` en la rama `datos`, siempre en un solo commit.
 3. Cloudflare publica la carpeta `web/`. El visor lee ese archivo y revisa cada 5 minutos si hay uno nuevo.
 
@@ -22,6 +22,18 @@ Si cambias el nombre del repositorio o de la cuenta, actualiza la etiqueta `dato
 ## Datos y límites
 
 - Relámpagos: NOAA, GOES-19 GLM L2 LCFA (dominio público). Cuadros de unos 8 km. No distingue si un rayo tocó tierra.
-- Relieve: archivo de altitud incluido en `pvlib`. Fronteras: Natural Earth. Municipios: `country-state-city`.
+- Relieve: archivo de altitud incluido en `pvlib`. Fronteras: Natural Earth. Municipios: `country-state-city` (GPL-3.0).
 - No sirve como alerta de tormentas ni reemplaza una evaluación de riesgo por rayos.
 - GitHub puede pausar las tareas programadas de un repositorio sin actividad durante 60 días. Si pasa, se reactivan en Actions.
+
+## Seguridad
+
+- Es un sitio estático: sin servidor propio, base de datos, cuentas, formularios ni subida de archivos.
+- `web/_headers` solo permite scripts, estilos y fuentes de este mismo sitio, y datos de la rama `datos`.
+- El visor rechaza datos que no sean números con la forma esperada.
+- Las acciones de GitHub están fijadas a una versión exacta. No hay claves guardadas en el repositorio.
+- Para reportar un problema: interfasestudio@gmail.com
+
+## Licencias
+
+Ver `LICENSE` y la sección "Fuentes, licencias y créditos" del visor.
