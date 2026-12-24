@@ -66,11 +66,30 @@ body.guia #titulo,body.norma #titulo{display:none}
 <div id="rotulos"></div>
 <section id="titulo">
   <h1><span class="num" id="vivo">6.061</span>relámpagos desde las 7:00 p. m.</h1>
-  <p id="lema">Cada nube que se enciende es un relámpago real. Un satélite contó 6.061 en una hora, el 21 de diciembre de 2026.</p>
-  <div id="busca"><input id="mun" type="text" placeholder="¿Y en tu municipio?" aria-label="Busca tu municipio" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lista"><ul id="lista" role="listbox"></ul></div>
-  <div class="b"><button id="b-guia">Cómo se lee</button><button id="b-norma">Qué dice la norma</button><button id="b-son" aria-pressed="false">Oír los truenos</button></div>
+  <p id="lema">Datos reales del satélite GOES-19.</p>
+  <div id="t-b"><div id="busca"><input id="mun" type="text" placeholder="¿Y en tu municipio?" aria-label="Busca tu municipio" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lista"><ul id="lista" role="listbox"></ul></div></div>
+  <div class="b"><button id="b-norma">Qué dice la norma</button></div>
 </section>
 
+<style>
+#panel{position:fixed;left:max(20px,3vw);top:max(18px,2.6vw);display:none;gap:22px;align-items:flex-start;max-width:min(780px,calc(100% - 40px));text-shadow:0 0 16px #150a1b,0 0 30px #150a1b}
+body.corte #panel{display:flex}body.corte #titulo,body.corte.guia #panel,body.corte.norma #panel,body.corte.legal #panel{display:none}
+#planta{width:120px;height:142px;flex:none;cursor:grab;touch-action:none;background:#0a1f2e}
+#planta:active{cursor:grabbing}
+#panel h2{font-size:clamp(22px,2.4vw,30px);line-height:1.1;font-weight:600;letter-spacing:-.015em;margin:0 0 8px}
+#panel p{margin:0;font-size:16px;line-height:1.4;max-width:24em}
+#b-mapa{position:fixed;right:max(20px,3vw);top:max(18px,2.6vw);border:0;font-weight:600;padding:0 16px;height:44px;background:var(--oro);color:#1d0d26;text-decoration:none;text-shadow:none;border-radius:4px}#b-mapa:hover{background:#fff3fb;color:#1d0d26}
+#c-b #busca{margin:0}#rotulos .pro.mio{color:var(--oro);border-color:var(--oro);font-size:19px}body.corte #b-corte{display:none}
+body.corte #b-vista{display:none}
+#rotulos .geo{font-size:14px;color:#e6d3e6}#rotulos .agua{color:#9fd0ea}
+#rotulos .esc{font-size:13px;color:var(--tenue);border-bottom:1px solid var(--tenue);line-height:19px;height:20px}
+#rotulos .pro{font-size:15px;font-weight:600;padding-left:7px;border-left:1px solid var(--luz);line-height:17px;height:30px}
+@media(max-width:700px){#panel{gap:14px;top:14px}#planta{width:104px;height:123px}#panel p{font-size:15px;margin-bottom:2px}#b-mapa{position:static;margin:0 0 12px}#rotulos .geo{font-size:13px}}
+</style>
+<section id="panel" aria-label="Corte del territorio">
+  <canvas id="planta" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Posición del corte, de sur a norte. Arrastra la línea." aria-valuemin="-4.4" aria-valuemax="12.3" aria-valuenow="4.6"></canvas>
+  <div><button id="b-mapa">Volver al mapa</button><h2 id="c-t">Corte</h2><p id="c-p"></p><div id="c-b"></div></div>
+</section>
 <style>
 #guia{position:fixed;left:max(20px,3vw);top:max(18px,2.6vw);width:min(400px,calc(100% - 40px));display:none;text-shadow:0 0 16px #150a1b,0 0 30px #150a1b}
 body.guia #guia{display:block}
@@ -143,7 +162,7 @@ body.aviso #aviso{display:grid}
     <li>No es una publicación oficial. Es independiente y no está afiliado, avalado ni patrocinado por la NOAA, el IDEAM, el Ministerio de Minas y Energía, el Ministerio de Vivienda u otra entidad.</li>
     <li>El resumen de la norma está simplificado. No es asesoría jurídica ni un concepto técnico, y no reemplaza la evaluación de riesgo por rayos que haga un profesional.</li>
     <li>El satélite ubica cada relámpago en cuadros de unos 8 km y no distingue si tocó tierra. Las distancias y los nombres de lugar son aproximados.</li>
-    <li>Las nubes, las ramas y los truenos son una interpretación visual y sonora, no una observación.</li>
+    <li>Las nubes, su altura, las ramas y los truenos son una interpretación visual y sonora, no una observación.</li>
     <li>Las fronteras son una referencia gráfica y no expresan una posición sobre límites.</li>
     <li>Cada persona es responsable del uso que le dé a esta información. El autor no responde por decisiones tomadas con base en este visor, hasta donde la ley lo permita.</li>
   </ul></details>
@@ -194,14 +213,16 @@ body.aviso #aviso{display:grid}
 .gr .hueco{border-radius:0;margin-left:-1px;font-size:15px;padding:0 12px}
 .gr .hueco:first-child{border-radius:4px 0 0 4px}.gr .hueco:last-child{border-radius:0 4px 4px 0}
 .gr .hueco[aria-pressed=true]{z-index:1;position:relative}
-#pie details{font-size:14px;color:var(--tenue);margin-top:2px}
-#pie summary{cursor:pointer;padding:6px 0;width:max-content}
-#b-legal{position:absolute;right:max(20px,3vw);bottom:12px;min-height:33px;background:none;border:0;padding:0;font-size:14px;color:var(--tenue);text-decoration:underline;text-underline-offset:4px}
+#opc{position:fixed;right:max(20px,3vw);bottom:calc(var(--pie,130px) - 26px);width:min(370px,calc(100% - 40px));max-height:calc(100vh - var(--pie,130px));overflow:auto;display:none;background:#2a1233;border-radius:4px;padding:16px;z-index:4}
+body.opc #opc{display:block}body.guia #opc,body.norma #opc,body.legal #opc{display:none}
+.fi{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,243,251,.16);padding:0}.fi:hover,.fi[aria-pressed=true]{color:var(--oro)}.fi[aria-pressed=true]::after{content:"Sí";float:right}
+#opc .gr{margin-bottom:8px}#opc .gr .hueco{flex:1}
+#opc details{font-size:15px;color:#e6d3e6}
+#opc summary{cursor:pointer;padding:11px 0;font-size:16px;color:var(--luz)}
+#b-legal{background:none;border:0;padding:0;font-size:14px;color:var(--tenue);text-decoration:underline;text-underline-offset:4px}
 #b-legal:hover{color:var(--luz)}
-@media(max-width:600px){#b-legal{position:static;display:block;min-height:36px}}
-#pie details p{margin:0 0 8px;max-width:88ch}
-#pie details[open]{max-height:34vh;overflow:auto}
-@media(max-width:600px){#onda{height:42px}#hora{font-size:23px}.gr .hueco{padding:0 9px;font-size:14px}#cuenta{flex-basis:120px;font-size:14px}}
+#opc details p{margin:0 0 8px}
+@media(max-width:600px){#onda{height:42px}#hora{min-width:0}#hora{font-size:23px}.gr .hueco{padding:0 9px;font-size:14px}#cuenta{flex-basis:120px;font-size:14px}}
 </style>
 <footer id="pie">
   <canvas id="onda" role="slider" tabindex="0" aria-label="Línea de tiempo: cada raya es un relámpago" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0"></canvas>
@@ -209,16 +230,22 @@ body.aviso #aviso{display:grid}
     <button id="play" aria-label="Pausar"><svg viewBox="0 0 16 16"><path id="ico" d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg></button>
     <span class="num" id="hora">7:00 p. m.</span>
     <span id="cuenta">Cargando la tormenta…</span>
-    <div class="gr" role="group" aria-label="Velocidad"><button class="hueco" data-v="1" id="v1">Tiempo real</button><button class="hueco" data-v="20" id="v20" aria-pressed="true">20 veces</button><button class="hueco" data-v="60" id="v60">60 veces</button></div>
-    <button class="hueco" id="b-vista" aria-pressed="false">Ver desde arriba</button>
-    <button class="hueco" id="b-suave" aria-pressed="false">Destellos suaves</button>
+    <button class="hueco" id="b-corte">Ver en corte</button>
+    <button class="hueco" id="b-opc" aria-expanded="false" aria-controls="opc">Opciones</button>
+    <button id="b-legal">Aviso legal y fuentes</button>
   </div>
-  <details><summary>Qué es dato y qué es dibujo</summary>
-  <p>Son datos: el lugar, la hora, la duración y el tamaño de cada relámpago (NOAA GOES-19, sensor GLM, en cuadros de unos 8 km), el relieve (exagerado unas 12 veces) y las fronteras. <span id="d-vivo">Es una hora grabada, no en vivo. 4 de los 180 archivos de esa hora no se pudieron leer.</span></p>
-  <p>Es dibujo: las nubes, que aparecen donde hubo relámpagos, y las ramas, que unen los cuadros que el satélite vio encenderse. El sensor no distingue si un relámpago tocó tierra. Los truenos son sintetizados. Fuera del recuadro entre 5° S y 14° N, y 82° y 66° O, no hay datos. </p>
-  </details>
-  <button id="b-legal">Aviso legal, privacidad y fuentes</button>
 </footer>
+<section id="opc" aria-label="Opciones">
+  <div class="gr" role="group" aria-label="Velocidad"><button class="hueco" data-v="1" id="v1">Tiempo real</button><button class="hueco" data-v="20" id="v20" aria-pressed="true">20 veces</button><button class="hueco" data-v="60" id="v60">60 veces</button></div>
+  <button class="fi" id="b-vista" aria-pressed="false">Ver desde arriba</button>
+  <button class="fi" id="b-suave" aria-pressed="false">Destellos suaves</button>
+  <button class="fi" id="b-son" aria-pressed="false">Oír los truenos</button>
+  <button class="fi" id="b-guia">Cómo se lee</button>
+  <details><summary>Qué es dato y qué es dibujo</summary>
+  <p>Son datos: el lugar, la hora, la duración y el tamaño de cada relámpago (NOAA GOES-19, sensor GLM, en cuadros de unos 8 km), el relieve (exagerado unas 12 veces, y unas 28 en la vista en corte) y las fronteras. <span id="d-vivo">Es una hora grabada, no en vivo. 4 de los 180 archivos de esa hora no se pudieron leer.</span></p>
+  <p>Es dibujo: las nubes, que aparecen donde hubo relámpagos, y las ramas, que unen los cuadros que el satélite vio encenderse. El sensor no distingue si un relámpago tocó tierra. Los truenos son sintetizados. En el corte se cuentan los relámpagos a menos de 50 km de la línea. Fuera del recuadro entre 5° S y 14° N, y 82° y 66° O, no hay datos. </p>
+  </details>
+</section>
 
 <script src="lib/three.min.js"></script>
 <script src="app.js"></script>
