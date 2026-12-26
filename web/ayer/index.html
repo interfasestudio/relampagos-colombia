@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El relámpago de ayer</title>
+<meta name="claude:search" content="Portada diaria, con aire de periódico nocturno en tonos ciruela, que resume los relámpagos detectados sobre Colombia el día anterior: titular, mapa en trama de puntos, hora más fuerte, departamentos y el relámpago más largo. También llamada boletín o reporte diario de relámpagos.">
+<meta name="description" content="Los relámpagos que hubo ayer en Colombia, contados como en la portada de un periódico. Datos del satélite GOES-19 de la NOAA.">
+<link rel="canonical" href="https://relampagos-colombia.interfasestudio.workers.dev/ayer/">
+<meta property="og:title" content="El relámpago de ayer">
+<meta property="og:description" content="Los relámpagos que hubo ayer en Colombia, en una portada nueva cada día.">
+<meta property="og:image" content="https://relampagos-colombia.interfasestudio.workers.dev/ayer/og.jpg">
+<meta name="diario" content="https://raw.githubusercontent.com/interfasestudio/relampagos-colombia/diario/">
+<link rel="stylesheet" href="ayer.css">
+</head>
+<body>
+<a class="x" id="x" href="../" aria-label="Cerrar y volver al visor"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="#1d0d26" stroke-width="3.4" stroke-linecap="round"/></svg></a>
+<header class="cab"><p class="nom">El relámpago de ayer</p><p id="fecha">Cargando la edición…</p><p class="gra">Gratis, todos los días</p></header>
+<p id="aviso" hidden></p>
+<main>
+<section class="por">
+  <div class="tit"><h1 id="titular">&nbsp;</h1>
+    <p class="cif"><b id="total"></b> <span>relámpagos detectados en Colombia</span></p>
+    <p class="suelo">Relámpago no es lo mismo que rayo a tierra: la mayoría se queda en las nubes.</p></div>
+  <figure><canvas id="mapa" role="img"></canvas><figcaption>Cada punto es un cuadro de unos 27 km. Más grande, más relámpagos.</figcaption></figure>
+</section>
+<section class="hor"><h2 id="h-t"></h2><div id="barras"></div></section>
+<section class="not">
+  <article><h2>El más largo</h2><p class="g" id="l-g"></p><p id="l-p"></p></article>
+  <article><h2>Donde más relampagueó</h2><p class="g" id="m-g"></p><p id="m-p"></p></article>
+  <article><h2>El rincón tranquilo</h2><p class="g" id="q-g"></p><p id="q-p"></p></article>
+</section>
+<section class="tie">
+  <svg viewBox="0 0 620 330" role="img" aria-label="Una nube con siete relámpagos por dentro y uno solo que llega al suelo">
+    <g fill="#fff3fb"><circle cx="120" cy="120" r="66"/><circle cx="210" cy="82" r="78"/><circle cx="320" cy="78" r="74"/><circle cx="425" cy="88" r="80"/><circle cx="510" cy="124" r="62"/><rect x="58" y="112" width="512" height="74" rx="37"/></g>
+    <g fill="none" stroke="#c23b86" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M92 128l30-14-6 24 32-14"/><path d="M170 74l28-18-3 26 34-16"/><path d="M196 144l30-13-6 24 32-14"/><path d="M286 62l28-18-3 26 34-16"/><path d="M318 140l30-13-6 24 32-14"/><path d="M402 70l28-18-3 26 34-16"/><path d="M480 128l28-16-3 25 32-15"/></g>
+    <path d="M428 150l-26 62 30-8-34 100 66-124-30 8 22-38z" fill="#ffe38a"/><path d="M0 318h620" stroke="#1d0d26" stroke-width="12"/>
+  </svg>
+  <div><h2>No todos tocan el suelo</h2><p>El satélite ve el destello desde arriba y no distingue si bajó a tierra. Según la NOAA, por cada uno que llega al suelo hay, en general, entre 5 y 10 que se quedan en las nubes.</p><p>Los que sí llegan son los rayos peligrosos. Si oyes truenos, busca un lugar cerrado.</p></div>
+</section>
+<section class="dep"><h2>Así se repartieron</h2><ol id="deptos"></ol><p id="ceros"></p></section>
+<section class="ant" id="ant" hidden><h2>Ediciones anteriores</h2><ul id="lista"></ul></section>
+</main>
+<footer><div class="bs"><a class="bot" href="../">Ver los relámpagos en vivo</a><button class="bot" id="comp">Compartir la portada</button></div><p>Interfase Studio, Luis Alejandro Fraile Arce. Datos: NOAA, satélite GOES-19, sensor GLM. Límites: Natural Earth. Los lugares son aproximados, porque cada cuadro del satélite mide unos 8 km. No es un sistema de alerta.</p></footer>
+<script src="ayer.js"></script>
+</body>
+</html>

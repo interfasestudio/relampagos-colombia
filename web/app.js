@@ -165,7 +165,7 @@ function nombrar(){ // agrupa la hora en tormentas de 100 km de radio
     rotulo(o,'torm');TOR.push(o);P=P.filter(p=>km(p[0],p[1],q[0],q[1])>135)}}
 function contar(f,i){if(!i)for(const o of TOR)o.c=0;for(const o of TOR)if(km(f[1]/100,f[2]/100,o.la,o.lo)<=100)o.c++}
 const v3=new T.Vector3();let W=1,H=1,cajas=[];
-function medirCajas(){cajas=['titulo','guia','pie','punto','norma','legal','panel','b-mapa','opc'].map(i=>$(i).getBoundingClientRect()).filter(r=>r.width).map(r=>[r.left,r.top+(r.bottom>H-5?24:0),r.right,r.bottom])}
+function medirCajas(){cajas=['titulo','guia','pie','punto','norma','legal','panel','b-mapa','opc','diario'].map(i=>$(i).getBoundingClientRect()).filter(r=>r.width).map(r=>[r.left,r.top+(r.bottom>H-5?24:0),r.right,r.bottom])}
 function ponerRotulos(){const oc=cajas.slice();if(corte)rotulosCorte(oc);for(const o of [...TOR].sort((a,b)=>b.c-a.c).concat(CIU)){v3.set(X(o.lo),o.h*U.ez.value,Z(o.la)).project(C);const x=(v3.x+1)/2*W,y=(1-v3.y)/2*H,g=o.k==='torm',b=[x,y-(g?58:9),x+(g?Math.max(110,o.n.length*7.6+12):o.n.length*7+14),y+(g?0:9)];
     const ok=!corte&&v3.z<1&&b[0]>4&&b[2]<W-4&&b[1]>4&&(!g||o.c>9)&&!oc.some(c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1]);
     if(ok){oc.push(b);o.e.style.transform=`translate(${b[0].toFixed(1)}px,${b[1].toFixed(1)}px)`;if(g&&o.v!==o.c){o.v=o.c;o.s.textContent=nf(o.c)}}
@@ -395,6 +395,9 @@ function medir(){W=innerWidth;H=innerHeight;R.setPixelRatio(pr);R.setSize(W,H,fa
   C.setViewOffset(W,H,W>900?-W*.05:0,W>900?H*.02:H*-.06,W,H);C.updateProjectionMatrix();U.res.value.set(W,H);U.px.value=H*pr/(2*Math.tan(17*rad))*1.0;medirCajas();if(F.length)dibOnda()}
 
 const baj={};async function traer(u){const r=await fetch(u);if(!r.ok)throw Error(u);const l=r.body.getReader(),p=[];for(;;){const{done,value}=await l.read();if(done)break;p.push(value);baj[u]=(baj[u]||0)+value.length;$('cuenta').textContent='Cargando la tormenta… '+(Object.values(baj).reduce((a,b)=>a+b)/1e6).toFixed(1).replace('.',',')+' MB'}return JSON.parse(await new Blob(p).text())}
+// el periódico de ayer se asoma solo si ya hay una edición
+fetch(document.querySelector('meta[name=diario]').content).then(r=>r.ok?r.json():0).then(d=>{if(!Array.isArray(d)||!d[0]||typeof d[0][1]!=='string')return;$('d-t').textContent=d[0][1].slice(0,60);$('diario').setAttribute('aria-label','El relámpago de ayer: '+d[0][1]);document.body.classList.add('hay-diario');medirCajas()}).catch(()=>{});
+$('diario').addEventListener('click',()=>document.body.classList.add('visto'));
 const VIVO=document.querySelector('meta[name=datos-vivos]').content;let nuevo=null,vivo=false,hecho=0;
 const estado=()=>{if(!vivo)return', hora grabada';const m=Math.max(0,Math.round((Date.now()-(t0+36e5))/6e4));return m<90?', hasta hace '+m+' min':', datos de hace '+Math.round(m/60)+' h'};
 // los datos en vivo solo se aceptan si son números con la forma y el tamaño esperados
@@ -414,7 +417,7 @@ function montar(d){
   nombrar();textoLargo();dibOnda();if(lug)ficha();fondoP=null;if(corte)ponerCorte(cLat);
   const ini=new Date(t0-18e6),dia=ini.toLocaleDateString('es-CO',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
   $('vivo').nextSibling.textContent='relámpagos en Colombia desde las '+reloj(Math.round(t0/6e4)*6e4).replace(/ /g,'\u00a0');
-  $('lema').textContent='Datos reales del satélite GOES-19'+(vivo?'.':', '+dia+'.');
+  $('lema').textContent='Datos reales del satélite GOES-19'+(vivo?'.':', '+dia+'.')+' No todos tocan el suelo.';
   if(vivo)$('d-vivo').textContent='Se actualiza solo: el visor repite la última hora disponible y la cambia cuando llega una más nueva. El retraso se ve junto al reloj.'+(d.fallos?' '+d.fallos+' de los '+d.archivos+' archivos de esta hora no se pudieron leer.':'')}
 Promise.all([...['relieve.json','geo.json','lugares.json'].map(traer),VIVO?traerVivo().then(d=>{vivo=true;return d}).catch(()=>traer('datos.json')):traer('datos.json')]).then(([rel,geo,lu,d])=>{
   GEO=geo;LUG=lu;hecho=d.t0;suelo(rel,geo);crearRamas();crearCara();for(const o of CIU)rotulo(o,'ciu');medir();montar(d);saltar(8400);botones();try{abrirEnlace()}catch(e){}addEventListener('hashchange',()=>{try{abrirEnlace()}catch(e){}});

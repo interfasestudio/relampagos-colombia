@@ -37,3 +37,9 @@ Si cambias el nombre del repositorio o de la cuenta, actualiza la etiqueta `dato
 ## Licencias
 
 Ver `LICENSE` y la sección "Fuentes, licencias y créditos" del visor.
+
+## El relámpago de ayer
+
+`/ayer/` es una portada diaria. `.github/workflows/diario.yml` corre de madrugada, `scripts/diario.py` resume las 24 horas del día anterior (hora de Colombia) y guarda la edición en la rama `diario`. El titular sale de reglas fijas sobre esos datos. Para rehacer un día: Actions, "El relámpago de ayer", Run workflow, y la fecha.
+
+Límites departamentales: Natural Earth (dominio público), simplificados. Letra de los titulares: League Gothic (SIL OFL 1.1).

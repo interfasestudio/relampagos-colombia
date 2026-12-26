@@ -1,0 +1,51 @@
+name: El relámpago de ayer
+on:
+  schedule:
+    # 12:41 a. m. en Colombia, y dos intentos más por si GitHub se salta alguno
+    - cron: "41 5,8,11 * * *"
+  workflow_dispatch:
+    inputs:
+      dia:
+        description: "Día a resumir (AAAA-MM-DD). Vacío: ayer"
+        required: false
+        default: ""
+permissions: {}
+concurrency:
+  group: diario
+  cancel-in-progress: false
+jobs:
+  edicion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: write     # solo para escribir la rama diario
+    steps:
+      # Acciones fijadas a una versión exacta, para que nadie pueda cambiarlas sin que se note
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install --only-binary=:all: -r scripts/requirements.txt
+      - name: Resumir el día y guardarlo en la rama diario
+        env:
+          DESTINO: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+          DIA: ${{ inputs.dia }}
+        run: |
+          set -euo pipefail
+          # la rama guarda todas las ediciones; la primera vez no existe
+          if git ls-remote --exit-code --heads "$DESTINO" diario > /dev/null; then
+            git clone -q --depth 1 --branch diario "$DESTINO" salida
+          else
+            git init -q -b diario salida
+          fi
+          # el script que lee datos de afuera corre sin acceso a la llave
+          git -C salida remote remove origin 2> /dev/null || true
+          env -u DESTINO python scripts/diario.py salida "$DIA"
+          cd salida
+          git add ediciones indice.json
+          if git diff --cached --quiet; then echo "Nada nuevo."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Edición del día [skip ci]"
+          git push -q "$DESTINO" diario

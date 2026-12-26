@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="1mp5j8ZgZBpW7K3W0iOk0FyT-mAqxMEvh2NmU2sN-O0" />
+<meta name="diario" content="https://raw.githubusercontent.com/interfasestudio/relampagos-colombia/diario/indice.json">
 <meta name="datos-vivos" content="https://raw.githubusercontent.com/interfasestudio/relampagos-colombia/datos/ultima-hora.json">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapa de rayos y relámpagos en Colombia, casi en vivo | Interfase Studio</title>
@@ -67,7 +68,7 @@ body.guia #titulo,body.norma #titulo{display:none}
 <div id="rotulos"></div>
 <section id="titulo">
   <h1><span class="num" id="vivo">1.788</span>relámpagos en Colombia desde las 7:00&nbsp;p.&nbsp;m.</h1>
-  <p id="lema">Datos reales del satélite GOES-19.</p>
+  <p id="lema">Datos reales del satélite GOES-19. No todos tocan el suelo.</p>
   <div id="t-b"><div id="busca"><input id="mun" type="text" placeholder="¿Y en tu municipio?" aria-label="Busca tu municipio" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lista"><ul id="lista" role="listbox"></ul></div></div>
   <div class="b"><button id="b-norma">Qué dice la norma</button></div>
 </section>
@@ -242,6 +243,19 @@ body.comp #comp{display:grid}
   <div class="b"><button class="lleno" id="s-c">Compartir</button><button class="hueco" id="s-d">Descargar imagen</button><button class="hueco" id="s-l">Copiar enlace</button><p id="s-e" role="status"></p></div>
   <button id="s-x" aria-label="Cerrar">×</button>
 </div></section>
+<style>
+#diario{position:fixed;right:max(20px,3vw);top:max(22px,2.8vw);z-index:3;display:none;align-items:flex-start;gap:15px;max-width:222px;min-height:44px;color:var(--luz);font-weight:600;font-size:21px;line-height:1.2;text-decoration:none;outline-offset:8px;text-shadow:0 0 14px #150a1b}
+body.hay-diario #diario{display:flex}body.corte #diario,body.ficha #diario,body.norma #diario,body.legal #diario,body.guia #diario,body.comp #diario,body.aviso #diario{display:none}
+#diario small{display:block;font-weight:400;font-size:15px;line-height:1.3;color:#d8c2da;margin-bottom:3px}#d-t{text-wrap:balance;display:block}#diario:hover #d-t{color:var(--oro)}
+#diario i{position:relative;flex:none;width:11px;height:11px;margin-top:5px;border-radius:50%;background:#ff5fa8;animation:late 1.8s ease-in-out infinite}
+#diario i::before,#diario i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#ff5fa8;opacity:0;animation:onda 1.8s ease-out infinite}#diario i::after{animation-delay:.3s}
+body.visto #diario i,body.visto #diario i::before,body.visto #diario i::after{animation:none}
+@keyframes late{0%,50%,100%{transform:scale(1)}12%{transform:scale(1.35)}24%{transform:scale(1.05)}34%{transform:scale(1.25)}}
+@keyframes onda{0%{transform:scale(1);opacity:.5}80%,100%{transform:scale(3.6);opacity:0}}
+@media(max-width:700px){#diario{right:16px;top:17px;max-width:138px;gap:11px;font-size:14px}#diario small{font-size:12px;white-space:nowrap}#diario i{width:8px;height:8px;margin-top:4px}body.hay-diario #titulo h1{max-width:calc(100% - 132px)}}
+@media(prefers-reduced-motion:reduce){#diario i,#diario i::before,#diario i::after{animation:none}}
+</style>
+<a id="diario" href="ayer/index.html"><i></i><span><small>El relámpago de ayer</small><span id="d-t"></span></span></a>
 <footer id="pie">
   <canvas id="onda" role="slider" tabindex="0" aria-label="Línea de tiempo: cada raya es un relámpago" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0"></canvas>
   <div class="ctl">
