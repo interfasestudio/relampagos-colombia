@@ -386,8 +386,8 @@ function paso1(ahora,dt){ // un cuadro; ahora y dt en segundos
   luces(dt);moverCorte(dt);camara(1-Math.exp(-dt*2.6));ordenar();
   subirRamas();
   R.render(S,C);ponerRotulos();pintarOnda();
-  if(ahora-txt>.2){txt=ahora;$('hora').textContent=hora();$('cuenta').textContent=nf(dentro)+' en Colombia'+estado();O.setAttribute('aria-valuenow',t/600|0);O.setAttribute('aria-valuetext',hora())}
-  if(vv!==idx){vv=idx;$('vivo').textContent=nf(idx)}
+  if(ahora-txt>.2){txt=ahora;$('hora').textContent=hora();$('cuenta').textContent=nf(idx)+' con mar y países vecinos'+estado();O.setAttribute('aria-valuenow',t/600|0);O.setAttribute('aria-valuetext',hora())}
+  if(vv!==idx){vv=idx;$('vivo').textContent=nf(dentro)}
 }
 function bucle(ms){const dt=Math.min(.1,(ms-ant)/1000||.016);ant=ms;paso1(ms/1000,dt);if(dt>.034)lentos++;else lentos=Math.max(0,lentos-.5);if(lentos>40&&pr>.75){pr*=.8;lentos=0;medir()}requestAnimationFrame(bucle)}
 function medir(){W=innerWidth;H=innerHeight;R.setPixelRatio(pr);R.setSize(W,H,false);C.aspect=W/H;
@@ -413,7 +413,7 @@ function montar(d){
   if(nubes){S.remove(nubes);nubes.geometry.dispose();nubes.material.dispose();U.N.value.dispose()}crearNubes();ordAz=9;
   nombrar();textoLargo();dibOnda();if(lug)ficha();fondoP=null;if(corte)ponerCorte(cLat);
   const ini=new Date(t0-18e6),dia=ini.toLocaleDateString('es-CO',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
-  $('vivo').nextSibling.textContent='relámpagos desde las '+reloj(Math.round(t0/6e4)*6e4);
+  $('vivo').nextSibling.textContent='relámpagos en Colombia desde las '+reloj(Math.round(t0/6e4)*6e4).replace(/ /g,'\u00a0');
   $('lema').textContent='Datos reales del satélite GOES-19'+(vivo?'.':', '+dia+'.');
   if(vivo)$('d-vivo').textContent='Se actualiza solo: el visor repite la última hora disponible y la cambia cuando llega una más nueva. El retraso se ve junto al reloj.'+(d.fallos?' '+d.fallos+' de los '+d.archivos+' archivos de esta hora no se pudieron leer.':'')}
 Promise.all([...['relieve.json','geo.json','lugares.json'].map(traer),VIVO?traerVivo().then(d=>{vivo=true;return d}).catch(()=>traer('datos.json')):traer('datos.json')]).then(([rel,geo,lu,d])=>{
