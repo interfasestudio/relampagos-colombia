@@ -83,7 +83,7 @@ def leer(datos):
         for y, x, en, g in zip(num("event_lat"), num("event_lon"), num("event_energy"),
                                np.asarray(v["event_parent_group_id"][:]).astype(int).tolist()):
             h = quiero.get(padre.get(g))
-            if h is not None and en == en:
+            if h is not None and en == en and y == y and x == x:  # NOAA a veces manda puntos sin coordenadas
                 c = (round(float(y), 3), round(float(x), 3))
                 h[c] = h.get(c, 0.0) + float(en) * 1e15
         # si falta una de las dos horas se usa la otra; si faltan ambas, se salta solo ese destello
